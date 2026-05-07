@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Dkrispy APP">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -777,10 +783,44 @@
             }
         }
 
+        #splashScreen {
+        position: fixed;
+        inset: 0;
+        background: linear-gradient(135deg, #1e3a8a, #2563eb);
+        z-index: 99999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        transition: opacity .4s ease;
+    }
+
+    .splash-logo {
+        width: 90px;
+        height: 90px;
+        border-radius: 30px;
+        background: rgba(255,255,255,0.15);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        margin-bottom: 20px;
+        backdrop-filter: blur(10px);
+    }
+
     </style>
 </head>
 
 <body>
+    <div id="splashScreen">
+        <div class="splash-logo">
+            <i class="fa-solid fa-vault"></i>
+        </div>
+
+        <h2>Dkrispy APP</h2>
+        <p>Loading...</p>
+    </div>
 
     <div id="fullPageLoader">
         <div class="spinner-border text-primary" role="status"></div>
@@ -788,6 +828,7 @@
     </div>
 
     <!-- HALAMAN LOGIN -->
+       
     <div id="loginPage">
         <div class="login-card text-center">
             <div class="asset-icon-box bg-soft-blue mx-auto mb-3"
@@ -807,6 +848,9 @@
             class="btn btn-outline-secondary w-100 mt-2 rounded-pill py-3 fw-bold">
             Daftar
             </button>
+        
+
+
             <div id="previewLoginInfo" class="mt-3 d-none small text-muted">welcome Owners</div>
         </div>
     </div>
@@ -832,7 +876,16 @@
 
         <div class="scrollable-content" id="appContentArea">
             <!-- HALAMAN BERANDA -->
-            <div id="page-home">
+                <div id="page-home">
+                    <div class="d-flex justify-content-end mb-3">
+                        <button id="installBtn"
+                            class="btn btn-primary rounded-pill px-4 py-2 fw-bold d-none shadow">
+                            <i class="fa-solid fa-download me-2"></i>
+                            Install App
+                        </button>
+                    </div>
+
+   
                 <div class="hero-card">
                     <div class="d-flex justify-content-between align-items-center">
                         <span class="small fw-bold text-uppercase opacity-75"
@@ -1030,9 +1083,69 @@
 
     </script>
 
- <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
-<script src="js/supabase.js"></script>
-<script src="js/app.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+    <script src="js/supabase.js"></script>
+    <script src="js/app.js"></script>
+
+    <script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js')
+                .then(reg => {
+                    console.log('Service Worker Registered', reg);
+                })
+                .catch(err => {
+                    console.log('SW Error', err);
+                });
+        });
+    }
+    </script>
+
+        <script>
+    let deferredPrompt;
+    const installBtn = document.getElementById('installBtn');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+
+        deferredPrompt = e;
+
+        if (installBtn) {
+            installBtn.classList.remove('d-none');
+        }
+    });
+
+    if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+            if (!deferredPrompt) return;
+
+            deferredPrompt.prompt();
+
+            const { outcome } = await deferredPrompt.userChoice;
+
+            console.log('Install result:', outcome);
+
+            deferredPrompt = null;
+
+            installBtn.classList.add('d-none');
+        });
+    }
+    </script>
+    <script>
+    window.addEventListener('load', () => {
+        setTimeout(() => {
+            const splash = document.getElementById('splashScreen');
+
+            if (splash) {
+                splash.style.opacity = '0';
+
+                setTimeout(() => {
+                    splash.remove();
+                }, 400);
+            }
+        }, 1000);
+    });
+    </script>
 
 </body>
 </html>
